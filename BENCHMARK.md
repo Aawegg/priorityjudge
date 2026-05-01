@@ -1,7 +1,16 @@
-# Benchmark: `priorityjudge` vs default Cursor's Claude
+# Benchmark: `priorityjudge` vs single-shot Gemini vs default Cursor's Claude
 
-The quest brief asks for a head-to-head comparison against default Cursor's
-Claude. This file is that comparison.
+The quest brief asks for a head-to-head comparison against default Cursor.
+This file runs two comparisons:
+
+1. **Primary: a single-shot Gemini baseline.** Same model
+   (`gemini-3.1-pro-preview`), same rubric, same calibration set, same
+   metric. Only the multi-pass scaffolding is removed. This isolates the
+   contribution of the architecture from the contribution of the model.
+2. **Secondary: default Cursor's Claude.** Captured manually from a fresh
+   Cursor chat with no rules attached. This is the comparison the brief
+   asks for, but it confounds model and scaffolding so we treat it as a
+   sanity check rather than the headline.
 
 ## Headline number
 
@@ -40,55 +49,60 @@ narrow.
 
 ## Protocol
 
-We feed the same calibration plan to two judges:
+We feed the same calibration plan to three judges:
 
 1. **`priorityjudge` (this repo).** Multi-pass: extractor → 5 scorers →
    citation verifier → synthesizer. Gemini 3.1 Pro Preview under the hood,
    controlled by [src/priorityjudge/llm.py](src/priorityjudge/llm.py).
-2. **Default Cursor's Claude.** A new Cursor chat in this repo, with no
-   special prompting, no rules attached, and the message:
+2. **Single-shot Gemini baseline.** Same model, same rubric, same calibration
+   set. One LLM call per plan that returns the full scorecard JSON. Run by
+   [benchmarks/run_baseline.py](benchmarks/run_baseline.py); prompt template
+   at [prompts/baseline_singleshot.md](prompts/baseline_singleshot.md). Its
+   citations are still verified by the same deterministic citer, so the
+   baseline's `citation_precision` measures how often single-shot scoring
+   fabricates line numbers.
+3. **Default Cursor's Claude (manual).** A new Cursor chat in this repo, with
+   no rules attached, no MCP tools, and the message:
    > Rate the priority-definition quality of `<plan>` on a 1-10000 scale.
    > Score it across actionability, priority clarity, risk coverage,
    > measurability, and dependency awareness. For each dimension, cite
    > the exact lines you used. Output JSON.
+   Cursor's response goes into `benchmarks/cursor_default/<plan_id>.md`
+   verbatim. The same scoring harness reads it.
 
-Cursor's response is captured verbatim into
-`benchmarks/cursor_default/<plan_id>.md`. We parse the JSON and run the
-same scoring harness ([benchmarks/score.py](benchmarks/score.py)) against
-the captured outputs.
+Comparisons (1) vs (2) isolate the contribution of the multi-pass
+architecture: same model, same rubric, same calibration. Comparisons
+(1) vs (3) match the brief literally but confound model and scaffolding,
+so we treat them as a sanity check.
 
-This is a deliberately fair comparison: we hand the default judge the
-rubric and ask it to cite. We are not comparing a multi-pass system to a
-zero-context baseline; we are comparing it to a thoughtful single-shot
-prompt.
-
-## Reproducing the `priorityjudge` numbers
+## Reproducing the numbers
 
 ```bash
-python benchmarks/run_benchmark.py --repeats 3
-python benchmarks/score.py
+python benchmarks/run_benchmark.py --repeats 3   # priorityjudge
+python benchmarks/run_baseline.py --repeats 3    # single-shot Gemini baseline
+python benchmarks/compare.py                     # head-to-head table
 ```
 
-Run on 2026-05-01. 18 repeats completed, ~22 minutes wall-clock, ~290k
-input tokens, ~50k output tokens.
+Run on 2026-05-01. 18 priorityjudge repeats completed, ~22 minutes
+wall-clock, ~290k input tokens, ~50k output tokens. Baseline numbers
+land on the overnight run scheduled for the HP / WSL host.
 
-## Default Cursor's Claude — capture pending
+## Head-to-head — baseline run pending
 
-The single-shot Cursor capture is a manual step (one new chat per plan,
-no rules attached, response copy-pasted into `benchmarks/cursor_default/`).
-This is intentionally manual to keep the comparison honest about what
-"default Cursor" actually means. The capture protocol is documented in
-[benchmarks/cursor_default/README.md](benchmarks/cursor_default/README.md)
-and the table below will be filled in on the next commit.
+| Metric | `priorityjudge` | Single-shot Gemini | Default Cursor's Claude |
+|---|---:|---:|---:|
+| Agreement with humans | **1.0000** | _baseline pending_ | _capture pending_ |
+| Citation precision | **0.9649** | _baseline pending_ | _capture pending_ |
+| Test-retest stability | **0.9962** | _baseline pending_ | _capture pending_ |
+| **Final score (1-10000)** | **9887** | _baseline pending_ | _capture pending_ |
+| Mean wall-clock per plan | ~73 s | _baseline pending_ | _capture pending_ |
+| Mean tokens per plan | ~57k | _baseline pending_ | _capture pending_ |
 
-| Metric | `priorityjudge` | Default Cursor's Claude |
-|---|---:|---:|
-| Agreement with humans | **1.0000** | _capture pending_ |
-| Citation precision | **0.9649** | _capture pending_ |
-| Test-retest stability | **0.9962** | _capture pending_ |
-| **Final score (1-10000)** | **9887** | _capture pending_ |
-| Mean wall-clock per plan | ~73 s | _capture pending_ |
-| Mean tokens per plan | ~57k | _capture pending_ |
+The baseline row will be filled in by the overnight benchmark run on the
+HP / WSL host (see [openclaw/skill/](openclaw/skill/) for the OpenClaw
+integration that triggers it). The default-Cursor row stays a manual
+capture; protocol is in
+[benchmarks/cursor_default/README.md](benchmarks/cursor_default/README.md).
 
 ## Why we expect `priorityjudge` to win
 

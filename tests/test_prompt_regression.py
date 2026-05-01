@@ -14,7 +14,9 @@ from priorityjudge.rubric import DIMENSIONS
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
 
 
-@pytest.mark.parametrize("name", ["extractor", "scorer", "synthesizer"])
+@pytest.mark.parametrize(
+    "name", ["extractor", "scorer", "synthesizer", "baseline_singleshot"]
+)
 def test_prompt_file_exists_and_nonempty(name: str):
     path = PROMPTS / f"{name}.md"
     assert path.is_file(), f"missing prompt: {path}"
@@ -124,6 +126,20 @@ def test_render_substitutes_all_placeholders_synthesizer():
     )
     for ph in ["{plan_title}", "{plan_summary}", "{plan_markdown}", "{fixes_block}"]:
         assert ph not in out
+
+
+def test_render_substitutes_all_placeholders_baseline_singleshot():
+    from priorityjudge.llm import render
+
+    out = render(
+        "baseline_singleshot",
+        rubric_block="(rubric)",
+        cap=2000,
+        numbered_plan="   1| hello",
+    )
+    for ph in ["{rubric_block}", "{numbered_plan}"]:
+        assert ph not in out, f"placeholder {ph} not substituted"
+    assert "hello" in out
 
 
 def test_render_does_not_choke_on_literal_braces_in_template():
