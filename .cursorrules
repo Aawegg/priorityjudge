@@ -1,0 +1,19 @@
+# priorityjudge — Cursor rules (legacy single-file format)
+
+This repo is an APO-native agent that grades plans/PRDs on priority-definition
+quality. When working on it, prefer the rules under `.cursor/rules/`. This file
+exists only for backward compatibility with older Cursor versions.
+
+Key invariants:
+1. The 5-dimension rubric in `src/priorityjudge/rubric.py` is the single source
+   of truth. If you change a dimension name, weight, or 0-2000 cap, you must
+   also update every prompt under `prompts/` and the worked example in
+   `METRICS.md`.
+2. Every LLM call goes through `src/priorityjudge/llm.py`. Never instantiate the
+   Anthropic client directly elsewhere.
+3. No secrets in code or prompts. API keys come from environment variables only.
+4. When editing files in `prompts/`, run `pytest tests/test_prompt_regression.py`
+   before committing.
+5. Output schemas are validated with Pydantic. If a schema changes, update the
+   matching `*.score.json` example in `samples/` and the parser in
+   `synthesizer.py`.

@@ -1,0 +1,20 @@
+---
+description: Python conventions for priorityjudge
+globs: ["**/*.py"]
+alwaysApply: true
+---
+
+# Python conventions
+
+- Python 3.10+. Type-annotate every public function and method.
+- Format with `ruff format`. Lint with `ruff check`.
+- Use Pydantic v2 models for any structured data that crosses a module
+  boundary. No untyped dicts in public APIs.
+- Prefer `pathlib.Path` over `os.path`.
+- Errors: raise specific exceptions (`ValueError`, `RuntimeError`, or a
+  module-local `PriorityJudgeError`). Never `except: pass`.
+- Logging: use `logging.getLogger(__name__)`. Never `print` from library code;
+  `print` is reserved for the CLI entrypoint.
+- No comments that narrate the obvious. Comments must explain intent,
+  trade-offs, or constraints the code itself can't convey.
+- All randomness must be seeded. Tests fail if they introduce non-determinism.

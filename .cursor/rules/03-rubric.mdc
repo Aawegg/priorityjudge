@@ -1,0 +1,23 @@
+---
+description: Rubric is canonical
+globs: ["src/priorityjudge/rubric.py", "METRICS.md", "prompts/**/*.md"]
+alwaysApply: false
+---
+
+# Rubric invariants
+
+`src/priorityjudge/rubric.py` is the single source of truth for the scoring
+contract. The five dimensions, their stable string keys, their 0-2000 caps,
+and their human-readable definitions all live there.
+
+If you change the rubric, you must also update — in the same commit:
+
+- `prompts/extractor.md` (item taxonomy)
+- `prompts/scorer.md` (per-dimension prompt template)
+- `prompts/synthesizer.md` (final critique structure)
+- `METRICS.md` (worked example showing how the 0-10000 sum is computed)
+- `samples/sample_plan.score.json` (canonical example output)
+- `BENCHMARK.md` (any tables that reference the dimension names)
+
+Reviewers will diff these files against `rubric.py` to catch drift. A drift is
+a hard fail in CI (`tests/test_rubric_consistency.py`).

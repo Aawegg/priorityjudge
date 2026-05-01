@@ -1,0 +1,15 @@
+{
+  "id": "s01_aspirational",
+  "tier": "bad",
+  "rater": "human-seed",
+  "rated_at": "2026-05-01",
+  "totals": {
+    "actionability": 200,
+    "priority_clarity": 100,
+    "risk_coverage": 0,
+    "measurability": 100,
+    "dependency_awareness": 0,
+    "total": 400
+  },
+  "rationale": "Pure vision statement. No concrete deliverables, no owners, no metrics, no risks, no dependencies. Success criteria are tautological ('customers will be happy'). 'This year' is the only time signal. Floor case for the calibration set."
+}

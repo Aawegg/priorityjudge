@@ -1,0 +1,45 @@
+[project]
+name = "priorityjudge"
+version = "0.1.0"
+description = "An APO-native agent that scores plans/PRDs on priority-definition quality."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Aaweg Bhaladhare" }]
+dependencies = [
+    "google-genai>=1.0.0",
+    "pydantic>=2.7.0",
+    "click>=8.1.7",
+    "rich>=13.7.0",
+    "scipy>=1.11.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.5.0",
+]
+
+[project.scripts]
+priorityjudge = "priorityjudge.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/priorityjudge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

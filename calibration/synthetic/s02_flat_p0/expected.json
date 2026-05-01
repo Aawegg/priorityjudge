@@ -1,0 +1,15 @@
+{
+  "id": "s02_flat_p0",
+  "tier": "bad",
+  "rater": "human-seed",
+  "rated_at": "2026-05-01",
+  "totals": {
+    "actionability": 700,
+    "priority_clarity": 200,
+    "risk_coverage": 100,
+    "measurability": 200,
+    "dependency_awareness": 200,
+    "total": 1400
+  },
+  "rationale": "Items are concrete (decent actionability) but priority is broken: every item is P0, no sequencing, no trade-offs. No risks, no metrics beyond 'ship Q1', and obvious dependencies (auth rewrite blocks biometric login; design system blocks tablets) are unstated. Classic 'everything is critical = nothing is critical' anti-pattern."
+}

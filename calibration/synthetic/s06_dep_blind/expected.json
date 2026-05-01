@@ -1,0 +1,15 @@
+{
+  "id": "s06_dep_blind",
+  "tier": "medium",
+  "rater": "human-seed",
+  "rated_at": "2026-05-01",
+  "totals": {
+    "actionability": 1700,
+    "priority_clarity": 1500,
+    "risk_coverage": 1500,
+    "measurability": 1500,
+    "dependency_awareness": 400,
+    "total": 6600
+  },
+  "rationale": "Solid on most axes — owner, scope, sequencing, two real risks with mitigations, numeric success criteria. The deliberate weakness is dependency awareness: a public API has obvious upstream dependencies that go unmentioned (legal/ToS for third-party access, security review, pricing for paid-tier rate limits, marketing for developer.example.com domain, support training, billing system changes for paid tier). Calibration anchor for 'looks complete but is dependency-blind' — a common real-world failure mode."
+}

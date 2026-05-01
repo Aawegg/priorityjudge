@@ -1,0 +1,15 @@
+{
+  "id": "s04_strong",
+  "tier": "good",
+  "rater": "human-seed",
+  "rated_at": "2026-05-01",
+  "totals": {
+    "actionability": 1900,
+    "priority_clarity": 1900,
+    "risk_coverage": 1700,
+    "measurability": 1900,
+    "dependency_awareness": 1800,
+    "total": 9200
+  },
+  "rationale": "Reference-quality plan. Owners named, sequencing justified with explicit ROI estimates and an early-exit branch. Risks listed with mitigations. Assumptions and open questions called out as such. Dependencies in both directions, with a confirmation date for the upstream one. Success criteria are numeric and falsifiable. Trade-offs ('30s staleness') are explicit. Anchors the top of the calibration range — anything human-rated higher than this should be reviewed."
+}

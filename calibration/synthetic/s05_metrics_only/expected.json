@@ -1,0 +1,15 @@
+{
+  "id": "s05_metrics_only",
+  "tier": "bad",
+  "rater": "human-seed",
+  "rated_at": "2026-05-01",
+  "totals": {
+    "actionability": 200,
+    "priority_clarity": 100,
+    "risk_coverage": 0,
+    "measurability": 1900,
+    "dependency_awareness": 0,
+    "total": 2200
+  },
+  "rationale": "Inverse of s01: this plan is *only* metrics. Numerics are excellent (clear baselines, deltas, targets, p99 floor). Everything else is missing — no concrete approach, no sequencing, no risks, no dependencies, no owner, no timeline. Useful as an edge case: a plan can score very high on one dimension and near-zero on the rest. Tests whether the agent treats the rubric as additive rather than collapsing to a single 'gut score'."
+}

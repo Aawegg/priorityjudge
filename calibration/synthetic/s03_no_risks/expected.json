@@ -1,0 +1,15 @@
+{
+  "id": "s03_no_risks",
+  "tier": "medium",
+  "rater": "human-seed",
+  "rated_at": "2026-05-01",
+  "totals": {
+    "actionability": 1700,
+    "priority_clarity": 1500,
+    "risk_coverage": 300,
+    "measurability": 1700,
+    "dependency_awareness": 1100,
+    "total": 6300
+  },
+  "rationale": "Strong on actionability, sequencing, and metrics. Owners named, scope crisp, success criteria numeric. The single big gap is risk coverage — no mention of what could go wrong (Adyen cert delays, dual-write reconciliation drift, EU-specific 3DS regressions, FX exposure during dual-write). Dependency awareness is partial: cert prerequisite is implied but not called out, and the Stripe renewal window is only mentioned as a justification, not as a hard deadline dependency."
+}

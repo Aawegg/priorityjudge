@@ -1,0 +1,21 @@
+---
+description: Rules for editing prompt templates
+globs: ["prompts/**/*.md"]
+alwaysApply: false
+---
+
+# Prompt-editing rules
+
+When you change anything under `prompts/`:
+
+1. The dimension names and 0-2000 caps must match `src/priorityjudge/rubric.py`
+   exactly. Do not invent new dimensions inside a prompt.
+2. Every scoring prompt must demand JSON output that conforms to the Pydantic
+   model in `src/priorityjudge/scorers.py`.
+3. Citation prompts must require the model to quote the exact line range from
+   the original plan and reproduce the cited substring verbatim. The citer pass
+   will reject any quote that does not appear in the source.
+4. After editing, run `pytest tests/test_prompt_regression.py` to confirm the
+   schema still validates against the canned fixtures.
+5. Never embed an API key, model name, or environment variable into a prompt.
+   Those belong in `llm.py` only.
