@@ -74,7 +74,7 @@ Cursor's Claude on a 30-plan calibration set.
 ## Quickstart
 
 ```bash
-git clone <this-repo> priorityjudge
+git clone https://github.com/Aawegg/priorityjudge
 cd priorityjudge
 
 python3 -m venv .venv && source .venv/bin/activate
@@ -89,6 +89,16 @@ priorityjudge score samples/sample_plan.md
 
 You should see a scorecard table, plus three new files next to
 `samples/sample_plan.md`.
+
+### Live UI demo (Gradio)
+
+```bash
+pip install -e ".[dev]" gradio
+python demo_app.py
+# opens http://127.0.0.1:7860
+```
+
+Or open this repo in [GitHub Codespaces](https://codespaces.new/Aawegg/priorityjudge) and run the same commands.
 
 ## Repo layout
 
