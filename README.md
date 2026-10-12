@@ -68,8 +68,9 @@ plan.md
   fail the audit, and citation precision is a published component of the
   1-10000 metric.
 
-See [BENCHMARK.md](BENCHMARK.md) for the head-to-head against default
-Cursor's Claude on a 30-plan calibration set.
+See [BENCHMARK.md](BENCHMARK.md) for calibration results on a 6-plan,
+3-repeat synthetic set. The head-to-head against single-shot Gemini and
+default Cursor's Claude is set up but not yet run.
 
 ## Quickstart
 
@@ -113,7 +114,7 @@ priorityjudge/
   .cursor/rules/             # tailored Cursor configuration
   src/priorityjudge/         # extractor, scorers, citer, synthesizer, llm, cli
   prompts/                   # versioned prompt templates
-  calibration/               # 10 real + 20 synthetic plans + expected.json
+  calibration/               # 6 synthetic plans + expected.json (real plans: TODO)
   benchmarks/                # head-to-head harness and results
   tests/                     # rubric integrity, citer, prompt regression, no-secrets
   samples/                   # sample plan to demo on
