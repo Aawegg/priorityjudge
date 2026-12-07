@@ -45,6 +45,23 @@ plan.md
    └── plan.tightened.md
 ```
 
+## Repo mode
+
+`priorityjudge repo <path>` lives in `src/priorityjudge/repo/`:
+
+- `context.py` collects git-tracked text files and verifies file:line quotes.
+- `review.py` produces prioritized findings (prompt: `prompts/repo_reviewer.md`).
+- `agents.py` holds the fixer (`prompts/fixer.md`) and the per-lens reviewers
+  (`prompts/fix_reviewer.md`). Reviewers must never receive the fixer's summary.
+- `workspace.py` owns git worktrees and edit application. Shared git state is
+  touched only under its lock.
+- `pipeline.py` orchestrates; `report.py` renders the owner report.
+
+Hard rules for this mode: never write to the owner's checkout, never merge or
+push, never send untracked or secret-named files to the model, and never let a
+reviewer verdict override a failing test gate. `tests/test_repo_mode.py`
+exercises all of these offline with a scripted LLM.
+
 ## When in doubt
 
 1. Read `PROBLEM.md` to understand why this agent exists.

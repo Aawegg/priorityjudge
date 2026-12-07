@@ -87,6 +87,94 @@ def score(plan: Path, no_write: bool) -> None:
         console.print(f"[dim]wrote[/dim] {plan.with_suffix(plan.suffix + '.tightened.md')}")
 
 
+@main.command(name="repo")
+@click.argument(
+    "path", type=click.Path(exists=True, file_okay=False, path_type=Path), default="."
+)
+@click.option("--review-only", is_flag=True, help="Review and report; dispatch no fixers.")
+@click.option("--max-fixes", default=3, show_default=True, help="Fixer agents to dispatch.")
+@click.option(
+    "--min-priority",
+    type=click.Choice(["P0", "P1", "P2", "P3"]),
+    default="P1",
+    show_default=True,
+    help="Only fix findings at this priority or higher.",
+)
+@click.option("--workers", default=3, show_default=True, help="Fixers running in parallel.")
+@click.option("--attempts", default=2, show_default=True, help="Tries per fix before giving up.")
+@click.option(
+    "--test-cmd",
+    default="",
+    help="Shell command run in each fix's worktree; a regression blocks approval.",
+)
+@click.option("--focus", default="", help="Steer the review, e.g. 'security of the auth flow'.")
+@click.option("--max-findings", default=12, show_default=True)
+@click.option(
+    "--out",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Report directory. Default: <repo>/.priorityjudge/<run-id>/",
+)
+def repo_cmd(
+    path: Path,
+    review_only: bool,
+    max_fixes: int,
+    min_priority: str,
+    workers: int,
+    attempts: int,
+    test_cmd: str,
+    focus: str,
+    max_findings: int,
+    out: Path | None,
+) -> None:
+    """Review a repo, dispatch fixer agents, have reviewer agents check them, report to the owner.
+
+    Fixers work in throwaway git worktrees. Approved fixes become commits on
+    their own `priorityjudge/<run>-<finding>` branches; nothing is merged or
+    pushed. The owner reads REPORT.md and decides.
+    """
+    from priorityjudge.llm import LLMError
+    from priorityjudge.repo import report
+    from priorityjudge.repo.pipeline import RunOptions, run
+
+    opts = RunOptions(
+        fix=not review_only,
+        max_fixes=max_fixes,
+        min_priority=min_priority,  # type: ignore[arg-type]
+        workers=workers,
+        max_attempts=attempts,
+        test_command=test_cmd,
+        focus=focus,
+        max_findings=max_findings,
+        on_event=lambda msg: console.print(f"[dim]·[/dim] {msg}"),
+    )
+    try:
+        result = run(path, opts)
+    except (ValueError, LLMError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    out_dir = out or (path.resolve() / ".priorityjudge" / result.run_id)
+    written = report.write(result, out_dir)
+
+    table = Table(title=f"priorityjudge repo — {path.resolve().name}")
+    table.add_column("#")
+    table.add_column("Pri")
+    table.add_column("Finding")
+    table.add_column("Fix")
+    by_id = {o.finding_id: o for o in result.outcomes}
+    for v in result.findings:
+        o = by_id.get(v.finding.id)
+        fix = o.status if o else ("manual" if not v.finding.auto_fixable else "-")
+        if not v.verified:
+            fix = "unverified"
+        table.add_row(v.finding.id, v.finding.priority, v.finding.title, fix)
+    console.print(table)
+    approved = [o for o in result.outcomes if o.status == "approved"]
+    for o in approved:
+        console.print(f"[green]approved[/green] {o.finding_id} on branch [bold]{o.branch}[/bold]")
+    console.print(f"tokens={result.total_tokens}  elapsed={result.elapsed_s:.1f}s")
+    console.print(f"[bold]owner report:[/bold] {written['report']}")
+
+
 @main.command(name="rubric")
 def show_rubric() -> None:
     """Print the canonical rubric."""

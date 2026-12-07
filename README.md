@@ -101,6 +101,67 @@ python demo_app.py
 
 Or open this repo in [GitHub Codespaces](https://codespaces.new/Aawegg/priorityjudge) and run the same commands.
 
+## Repo mode: review, fix, review the fixes, report to the owner
+
+`priorityjudge repo` points the same "rank it, cite it, verify it" discipline
+at a codebase, then acts on what it finds:
+
+```
+repo/
+  |
+  v
+[1] reviewer        prioritized findings (P0-P3), each with file:line quotes
+  |                 and a "why this priority" rationale
+  v
+[2] evidence check  deterministic: every quote must exist at its cited lines;
+  |                 unverified findings are reported but never fixed
+  v
+[3] fixer agents    one per finding, in parallel, each in its own git worktree
+  |                 and branch, emitting search/replace edits
+  v
+[4] review agents   two independent lenses (correctness, scope) see only the
+  |                 diff and test results, never the fixer's reasoning;
+  |                 plus a deterministic test gate (no regressions vs. HEAD)
+  |                 request_changes -> the fixer retries with the comments
+  v
+[5] owner report    REPORT.md + report.json + one .patch per fix
+```
+
+```bash
+# review only: ranked findings with verified evidence, no changes
+priorityjudge repo path/to/repo --review-only
+
+# full loop: fix up to 3 P0/P1 findings, gate on the test suite
+priorityjudge repo path/to/repo --test-cmd "pytest -q"
+
+# steer it
+priorityjudge repo . --focus "security of the upload handler" --min-priority P2 --max-fixes 5
+```
+
+What the owner gets, in `<repo>/.priorityjudge/<run-id>/`:
+
+- `REPORT.md`: summary, the branches ready to merge (with the exact
+  `git diff` / `git merge` commands), every finding ranked with its evidence,
+  and for each fix the full audit trail: attempts, test results, each
+  reviewer's verdict and comments, and the final diff.
+- `report.json`: the same, machine-readable.
+- `fN-<status>.patch`: the final diff of every fix attempt.
+
+Safety properties:
+
+- Your checkout is never touched. Fixers work in throwaway worktrees.
+- Approved fixes are commits on `priorityjudge/<run-id>-fN` branches. Nothing is
+  merged or pushed; rejected fixes leave no branch behind.
+- Only git-tracked text files are sent to the model; `.env`, keys and
+  credential files are skipped by name.
+- A reviewer cannot approve past a test regression: if `--test-cmd` passed on
+  HEAD and fails after the fix, the fix is not approved.
+- Edits are all-or-nothing and cannot escape the repo or touch `.git/`.
+
+`--test-cmd` runs inside each worktree. If your package is installed in
+editable mode, point the command at the worktree's sources (for example
+`PYTHONPATH=src pytest -q`) so the tests exercise the fixed code.
+
 ## Repo layout
 
 ```
@@ -113,6 +174,7 @@ priorityjudge/
   AGENTS.md                  # behavior guidance for any AI agent on this repo
   .cursor/rules/             # tailored Cursor configuration
   src/priorityjudge/         # extractor, scorers, citer, synthesizer, llm, cli
+  src/priorityjudge/repo/    # repo mode: context, review, agents, workspace, pipeline, report
   prompts/                   # versioned prompt templates
   calibration/               # 6 synthetic plans + expected.json (real plans: TODO)
   benchmarks/                # head-to-head harness and results

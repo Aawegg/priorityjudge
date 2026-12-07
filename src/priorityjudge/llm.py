@@ -86,6 +86,7 @@ def _thinking_budget() -> int:
 def _build_config(
     response_schema: type[BaseModel] | None,
     temperature: float,
+    max_tokens: int | None = None,
 ) -> genai_types.GenerateContentConfig:
     """Construct a GenerateContentConfig with our standard knobs.
 
@@ -94,7 +95,7 @@ def _build_config(
     """
     cfg_kwargs: dict[str, Any] = {
         "temperature": temperature,
-        "max_output_tokens": _max_tokens(),
+        "max_output_tokens": max_tokens or _max_tokens(),
     }
     budget = _thinking_budget()
     if budget > 0:
@@ -132,11 +133,12 @@ def complete_text(
     temperature: float = 0.0,
     session: Session | None = None,
     retries: int = 2,
+    max_tokens: int | None = None,
 ) -> str:
     """Single-turn text completion. Returns the raw text."""
     client = _ensure_client()
     model = _model()
-    config = _build_config(response_schema=None, temperature=temperature)
+    config = _build_config(response_schema=None, temperature=temperature, max_tokens=max_tokens)
     last_err: Exception | None = None
     for attempt in range(retries + 1):
         started = time.time()
@@ -166,11 +168,12 @@ def complete_json(
     temperature: float = 0.0,
     session: Session | None = None,
     retries: int = 2,
+    max_tokens: int | None = None,
 ) -> BaseModel:
     """Structured-output call. Returns a validated Pydantic instance."""
     client = _ensure_client()
     model = _model()
-    config = _build_config(response_schema=schema, temperature=temperature)
+    config = _build_config(response_schema=schema, temperature=temperature, max_tokens=max_tokens)
     last_err: Exception | None = None
     for attempt in range(retries + 1):
         started = time.time()
